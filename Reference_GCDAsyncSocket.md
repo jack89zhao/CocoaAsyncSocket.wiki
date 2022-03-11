@@ -104,8 +104,8 @@ Updated and maintained by Deusty Designs and the Mac development community.
 
 # Reference
 [Delegate Methods]()
-- [socket: didConnectToHost: port:](#socket_didConnectToHost_port))
-- [socket: didReadData: withTag:]()
+- [socket: didConnectToHost: port:](#socket_didConnectToHost_port)
+- [socket: didReadData: withTag:](#socket_didReadData_withTag)
 - [socket: didReadPartialDataOfLength: tag:]()
 - [socket: shouldTimeoutReadWithTag: elapsed: bytesDone:]()
 - [socket: didWriteDataWithTag:]()
@@ -202,137 +202,122 @@ Updated and maintained by Deusty Designs and the Mac development community.
 
 ***
 
-# Delegate Methods
+## Delegate Methods
 GCDAsyncSocket is asynchronous. So for most methods, when you initiate an action on a socket (connecting, accepting, reading, writing) the method will return immediately, and the result of the action will be returned to you via the corresponding delegate method.
 
 
-**socket: didConnectToHost: port:**
+**<a id='socket_didConnectToHost_port'>socket: didConnectToHost: port:</a>**
 
 `- (void)socket:(GCDAsyncSocket *)sock didConnectToHost:(NSString *)host port:(UInt16)port`
 
 > Called when a socket connects and is ready to start reading and writing. The host parameter will be an IP address, not a DNS name.
 
-
-**socket: didReadData: withTag:**
+**<a id='socket_didReadData_withTag'>socket: didReadData: withTag:</a>**
 
 `- (void)socket:(GCDAsyncSocket *)sock didReadData:(NSData *)data withTag:(long)tag`
 
 > Called when a socket has completed reading the requested data into memory. Not called if there is an error.
-
 > The tag parameter is the tag you passed when you requested the read operation. For example, in the readDataWithTimeout:tag: method.
 
-
-**socket: didReadPartialDataOfLength: tag:**
+**<a id='socket_didReadPartialDataOfLength_tag'>socket: didReadPartialDataOfLength: tag:</a>**
 
 `- (void)socket:(GCDAsyncSocket *)sock didReadPartialDataOfLength:(NSUInteger)partialLength tag:(long)tag`
 
 > Called when a socket has read in data, but has not yet completed the read. This would occur if using readDataToData: or readDataToLength: methods. It may be used to for things such as updating progress bars.
-
 > The tag parameter is the tag you passed when you requested the read operation. For example, in the readDataToLength:withTimeout:tag: method.
 
-
-**socket: shouldTimeoutReadWithTag: elapsed: bytesDone:**
+**<a id='socket_shouldTimeoutReadWithTag_elapsed_bytesDone'>socket: shouldTimeoutReadWithTag: elapsed: bytesDone:</a>**
 
 `- (NSTimeInterval)socket:(GCDAsyncSocket *)sock shouldTimeoutReadWithTag:(long)tag
                                                                  elapsed:(NSTimeInterval)elapsed
                                                                bytesDone:(NSUInteger)length`
-Called if a read operation has reached its timeout without completing. This method allows you to optionally extend the timeout. If you return a positive time interval (> 0) the read's timeout will be extended by the given amount. If you don't implement this method, or return a non-positive time interval (<= 0) the read will timeout as usual.
+> Called if a read operation has reached its timeout without completing. This method allows you to optionally extend the timeout. If you return a positive time interval (> 0) the read's timeout will be extended by the given amount. If you don't implement this method, or return a non-positive time interval (<= 0) the read will timeout as usual.
+> The elapsed parameter is the sum of the original timeout, plus any additions previously added via this method. The length parameter is the number of bytes that have been read so far for the read operation.
 
-The elapsed parameter is the sum of the original timeout, plus any additions previously added via this method. The length parameter is the number of bytes that have been read so far for the read operation.
+> Note that this method may be called multiple times for a single read if you return positive numbers.
 
-Note that this method may be called multiple times for a single read if you return positive numbers.
+**<a id='socket_didWriteDataWithTag'>socket: didWriteDataWithTag:</a>**
 
+`- (void)socket:(GCDAsyncSocket *)sock didWriteDataWithTag:(long)tag`
 
-socket: didWriteDataWithTag:
+> Called when a socket has completed writing the requested data. Not called if there is an error.
+> The tag parameter is the tag you passed when you requested the write operation For example, in the writeData:withTimeout:tag: method.
 
-- (void)socket:(GCDAsyncSocket *)sock didWriteDataWithTag:(long)tag
+**<a id='socket_didWritePartialDataOfLength_tag'>socket: didWritePartialDataOfLength: tag:</a>**
 
-Called when a socket has completed writing the requested data. Not called if there is an error.
+`- (void)socket:(GCDAsyncSocket *)sock didWritePartialDataOfLength:(NSUInteger)partialLength tag:(long)tag`
 
-The tag parameter is the tag you passed when you requested the write operation For example, in the writeData:withTimeout:tag: method.
+> Called when a socket has written some data, but has not yet completed the entire write. It may be used to for things such as updating progress bars.
+> The tag parameter is the tag you passed when you requested the write operation For example, in the writeData:withTimeout:tag: method.
 
+**<a id='socket_shouldTimeoutWriteWithTag_elapsed_bytesDone'>socket: shouldTimeoutWriteWithTag: elapsed: bytesDone:</a>**
 
-socket: didWritePartialDataOfLength: tag:
-
-- (void)socket:(GCDAsyncSocket *)sock didWritePartialDataOfLength:(NSUInteger)partialLength tag:(long)tag
-
-Called when a socket has written some data, but has not yet completed the entire write. It may be used to for things such as updating progress bars.
-
-The tag parameter is the tag you passed when you requested the write operation For example, in the writeData:withTimeout:tag: method.
-
-
-socket: shouldTimeoutWriteWithTag: elapsed: bytesDone:
-
-- (NSTimeInterval)socket:(GCDAsyncSocket *)sock shouldTimeoutWriteWithTag:(long)tag
+`- (NSTimeInterval)socket:(GCDAsyncSocket *)sock shouldTimeoutWriteWithTag:(long)tag
                                                                   elapsed:(NSTimeInterval)elapsed
-                                                                bytesDone:(NSUInteger)length;
-Called if a write operation has reached its timeout without completing. This method allows you to optionally extend the timeout. If you return a positive time interval (> 0) the write's timeout will be extended by the given amount. If you don't implement this method, or return a non-positive time interval (<= 0) the write will timeout as usual.
+                                                                bytesDone:(NSUInteger)length;`
+> Called if a write operation has reached its timeout without completing. This method allows you to optionally extend the timeout. If you return a positive time interval (> 0) the write's timeout will be extended by the given amount. If you don't implement this method, or return a non-positive time interval (<= 0) the write will timeout as usual.
+> The elapsed parameter is the sum of the original timeout, plus any additions previously added via this method. The length parameter is the number of bytes that have been written so far for the write operation.
 
-The elapsed parameter is the sum of the original timeout, plus any additions previously added via this method. The length parameter is the number of bytes that have been written so far for the write operation.
-
-Note that this method may be called multiple times for a single write if you return positive numbers.
-
-
-socketDidSecure:
-
-- (void)socketDidSecure:(GCDAsyncSocket *)sock
-
-Called after the socket has successfully completed SSL/TLS negotiation. This method is not called unless you use the provided startTLS method.
-
-If a SSL/TLS negotiation fails (invalid certificate, etc) then the socket will immediately close, and the socketDidDisconnect:withError: delegate method will be called with the specific SSL error code.
-
-See Apple's SecureTransport.h file in Security.framework for the list of SSL error codes and their meaning.
+> Note that this method may be called multiple times for a single write if you return positive numbers.
 
 
-socket: didAcceptNewSocket:
+**<a id='socketDidSecure'>socketDidSecure:</a>**
 
-- (void)socket:(GCDAsyncSocket *)sock didAcceptNewSocket:(GCDAsyncSocket *)newSocket
+`- (void)socketDidSecure:(GCDAsyncSocket *)sock`
 
-Called when a "server" socket accepts an incoming "client" connection. Another socket is automatically spawned to handle it.
+> Called after the socket has successfully completed SSL/TLS negotiation. This method is not called unless you use the provided startTLS method.
+> If a SSL/TLS negotiation fails (invalid certificate, etc) then the socket will immediately close, and the socketDidDisconnect:withError: delegate method will be called with the specific SSL error code.
 
-You must retain the newSocket if you wish to handle the connection. Otherwise the newSocket instance will be released and the spawned connection will be closed.
+> See Apple's SecureTransport.h file in Security.framework for the list of SSL error codes and their meaning.
 
-By default the new socket will have the same delegate and delegateQueue. You may, of course, change this at any time.
+**<a id='socket_didAcceptNewSocket'>socket: didAcceptNewSocket:</a>**
 
-By default the socket will create its own internal socket queue to operate on. This is configurable by implementing the newSocketQueueForConnectionFromAddress:onSocket: method.
+`- (void)socket:(GCDAsyncSocket *)sock didAcceptNewSocket:(GCDAsyncSocket *)newSocket`
 
+> Called when a "server" socket accepts an incoming "client" connection. Another socket is automatically spawned to handle it.
+> You must retain the newSocket if you wish to handle the connection. Otherwise the newSocket instance will be released and the spawned connection will be closed.
 
-newSocketQueueForConnectionFromAddress: onSocket:
+> By default the new socket will have the same delegate and delegateQueue. You may, of course, change this at any time.
 
-- (dispatch_queue_t)newSocketQueueForConnectionFromAddress:(NSData *)address onSocket:(GCDAsyncSocket *)sock;
+> By default the socket will create its own internal socket queue to operate on. This is configurable by implementing the newSocketQueueForConnectionFromAddress:onSocket: method.
 
-This method is called immediately prior to socket:didAcceptNewSocket:. It optionally allows a listening socket to specify the socketQueue for a new accepted socket. If this method is not implemented, or returns NULL, the new accepted socket will create its own default queue.
+**<a id='newSocketQueueForConnectionFromAddress_onSocket'>newSocketQueueForConnectionFromAddress: onSocket:</a>**
 
-Since you cannot autorelease a dispatch_queue, this method uses the "new" prefix in its name to specify that the returned queue has been retained.
+`- (dispatch_queue_t)newSocketQueueForConnectionFromAddress:(NSData *)address onSocket:(GCDAsyncSocket *)sock;`
 
-Thus you could do something like this in the implementation:
+> This method is called immediately prior to socket:didAcceptNewSocket:. It optionally allows a listening socket to specify the socketQueue for a new accepted socket. If this method is not implemented, or returns NULL, the new accepted socket will create its own default queue.
 
-return dispatch_queue_create("MyQueue", NULL);
-If you are placing multiple sockets on the same queue, then care should be taken to increment the retain count each time this method is invoked.
+> Since you cannot autorelease a dispatch_queue, this method uses the "new" prefix in its name to specify that the returned queue has been retained.
 
-For example, your implementation might look something like this:
+> Thus you could do something like this in the implementation:
 
+> return dispatch_queue_create("MyQueue", NULL);
+> If you are placing multiple sockets on the same queue, then care should be taken to increment the retain count each time this method is invoked.
+
+> For example, your implementation might look something like this:
+```
 dispatch_retain(myExistingQueue);
 return myExistingQueue;
+```
 
-socketDidCloseReadStream:
+**<a id='socketDidCloseReadStream'>socketDidCloseReadStream:</a>**
 
-- (void)socketDidCloseReadStream:(GCDAsyncSocket *)sock
+`- (void)socketDidCloseReadStream:(GCDAsyncSocket *)sock`
 
-Conditionally called if the read stream closes, but the write stream may still be writeable.
+> Conditionally called if the read stream closes, but the write stream may still be writeable.
 
-This delegate method is only called if autoDisconnectOnClosedReadStream has been set to NO. See the discussion on the autoDisconnectOnClosedReadStream method for more information.
+> This delegate method is only called if autoDisconnectOnClosedReadStream has been set to NO. See the discussion on the autoDisconnectOnClosedReadStream method for more information.
 
 
-socketDidDisconnect: withError:
+**<a id='socketDidDisconnect_withError'>socketDidDisconnect: withError:</a>**
 
-- (void)socketDidDisconnect:(GCDAsyncSocket *)sock withError:(NSError *)error
+`- (void)socketDidDisconnect:(GCDAsyncSocket *)sock withError:(NSError *)error`
 
-Called when a socket disconnects with or without error.
+> Called when a socket disconnects with or without error.
 
-If you call the disconnect method, and the socket wasn't already disconnected, this delegate method will be called before the disconnect method returns. (Since the disconnect method is synchronous.)
+> If you call the disconnect method, and the socket wasn't already disconnected, this delegate method will be called before the disconnect method returns. (Since the disconnect method is synchronous.)
 
-Initialization
+## Initialization
 GCDAsyncSocket uses the standard delegate paradigm, but executes all delegate callbacks on a given delegate dispatch queue. This allows for maximum concurrency, while at the same time providing easy thread safety.
 
 You MUST set a delegate AND delegate dispatch queue before attempting to use the socket, or you will get an error.
@@ -342,69 +327,69 @@ The socket queue is the dispatch queue that the GCDAsyncSocket instance operates
 The delegate queue and socket queue can optionally be the same.
 
 
-init
+**<a id='init'>init</a>**
 
-- (id)init
+`- (id)init`
 
-Invokes the designated initializer with nil values. You will need to set the delegate and delegateQueue before using the socket.
-
-
-initWithSocketQueue:
-
-- (id)initWithSocketQueue:(dispatch_queue_t)sq
-
-Invokes the designated initializer with the given socketQueue. You will need to set the delegate and delegateQueue before using the socket.
+> Invokes the designated initializer with nil values. You will need to set the delegate and delegateQueue before using the socket.
 
 
-initWithDelegate: delegateQueue:
+**<a id='initWithSocketQueue'>initWithSocketQueue:</a>**
 
-- (id)initWithDelegate:(id)aDelegate delegateQueue:(dispatch_queue_t)dq
+`- (id)initWithSocketQueue:(dispatch_queue_t)sq`
 
-Invokes the designated initializer with the given delegate and delegateQueue.
+> Invokes the designated initializer with the given socketQueue. You will need to set the delegate and delegateQueue before using the socket.
 
 
-initWithDelegate: delegateQueue: socketQueue:
+**<a id='initWithDelegate_delegateQueue'>initWithDelegate: delegateQueue:</a>**
+
+`- (id)initWithDelegate:(id)aDelegate delegateQueue:(dispatch_queue_t)dq`
+
+> Invokes the designated initializer with the given delegate and delegateQueue.
+
+
+**<a id='initWithDelegate_delegateQueue_socketQueue'>initWithDelegate: delegateQueue: socketQueue:</a>**
 
 - (id)initWithDelegate:(id)aDelegate delegateQueue:(dispatch_queue_t)dq socketQueue:(dispatch_queue_t)sq
 
-Designated initializer.
+> Designated initializer.
 
-Initializes the socket with the given delegate and delegate dispatch queue.
+> Initializes the socket with the given delegate and delegate dispatch queue.
 
-The socket dispatch queue is optional. This is the dispatch queue the socket will operate on internally. If NULL, a new dispatch queue will be created automatically. If you choose to provide a socket queue, the socket queue must not be a concurrent queue.
+> The socket dispatch queue is optional. This is the dispatch queue the socket will operate on internally. If NULL, a new dispatch queue will be created automatically. If you choose to provide a socket queue, the socket queue must not be a concurrent queue.
 
-The delegate queue and socket queue can optionally be the same.
+> The delegate queue and socket queue can optionally be the same.
 
-Configuration
+## Configuration
 
-delegate
+**<a id='delegate'>delegate</a>**
 
-- (id)delegate
+`- (id)delegate`
 
-Returns the delegate that is currently set for the socket.
+> Returns the delegate that is currently set for the socket.
 
 
-setDelegate:
+**<a id='setDelegate'>setDelegate:</a>**
 
 - (void)setDelegate:(id)delegate
 
-Sets the delegate of the socket.
+> Sets the delegate of the socket.
 
-It is recommended that you nilify a socket's delegate before releasing the socket. See the disconnect method for more information.
-
-
-delegateQueue
-
-- (dispatch_queue_t)delegateQueue
-
-Returns the delegateQueue that is currently set for the socket. All delegate methods will be invoked asynchronously on this queue.
+> It is recommended that you nilify a socket's delegate before releasing the socket. See the disconnect method for more information.
 
 
-setDelegateQueue:
+**<a id='delegateQueue'>delegateQueue</a>**
 
-- (void)setDelegateQueue:(dispatch_queue_t)delegateQueue
+`- (dispatch_queue_t)delegateQueue`
 
-Sets the delegateQueue for the socket. After invoking this method, all future delegate methods will be dispatched on the given delegate queue.
+> Returns the delegateQueue that is currently set for the socket. All delegate methods will be invoked asynchronously on this queue.
+
+
+**<a id='setDelegateQueue'>setDelegateQueue:</a>**
+
+`- (void)setDelegateQueue:(dispatch_queue_t)delegateQueue`
+
+> Sets the delegateQueue for the socket. After invoking this method, all future delegate methods will be dispatched on the given delegate queue.
 
 
 getDelegate: delegateQueue:
